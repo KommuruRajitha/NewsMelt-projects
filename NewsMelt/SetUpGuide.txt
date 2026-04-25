@@ -1,0 +1,57 @@
+# NewsMelt - Project Setup Guide
+
+Welcome to the InfoDigest project! Follow these simple steps to set up the project on your local machine.
+
+## Prerequisites
+- Python 3.12
+
+## Step-by-Step Installation
+
+1. **Open a Terminal/Command Prompt**
+   Navigate to the folder where you have extracted or cloned this project.
+   
+2. **Create a Virtual Environment**
+   It's highly recommended to use a virtual environment to isolate project dependencies.
+   Run the following command:
+   ```bash
+   python -m venv venv
+   ```
+
+3. **Activate the Virtual Environment**
+   - On **Windows**:
+     ```bash
+     .\venv\Scripts\activate
+     ```
+   - On **macOS/Linux**:
+     ```bash
+     source venv/bin/activate
+     ```
+
+4. **Install Required Packages**
+   Once the virtual environment is activated, install all the necessary dependencies from the `requirements.txt` file:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+5. **Configure Environment Variables**
+   Ensure you have a `.env` file in the root directory of the project. It should contain the necessary API keys and configurations:
+   ```
+   OPENROUTER_API_KEY=your_openrouter_api_key_here
+   FLASK_SECRET_KEY=your_secret_key_here
+   INFO_USERNAME=admin
+   INFO_PASSWORD=admin
+   NEWSAPI_KEY=your_newsapi_key_here
+   ```
+   *(Note: A `.env` file is already present in this project folder with predefined values for ease of use).*
+
+6. **Run the Application**
+   Start the Flask application by running:
+   ```bash
+   python app.py
+   ```
+
+7. **Access the Project**
+   Open your web browser and go to the local address shown in the terminal, usually:
+   `http://127.0.0.1:5000`
+
+You are now ready to use or modify NewsMelt!

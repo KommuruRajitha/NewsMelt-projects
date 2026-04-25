@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NewsMelt Input Screen</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        primary: '#1d4ed8',
+        background: '#0f172a',
+        card: '#1e293b',
+        input: '#1e293b',
+        text: '#f1f5f9',
+        placeholder: '#94a3b8',
+      },
+      fontFamily: { display: ['Work Sans', 'sans-serif'] },
+      borderRadius: { DEFAULT: '0.5rem', lg: '0.75rem', full: '9999px' }
+    }
+  }
+}
+</script>
+</head>
+<body class="bg-background text-text font-display min-h-screen flex flex-col">
+
+<header class="flex items-center justify-between px-8 py-4 border-b border-card">
+  <div class="flex items-center gap-3 text-text">
+    <span class="material-symbols-outlined text-3xl text-primary">summarize</span>
+    <h1 class="text-2xl font-bold">NewsMelt</h1>
+  </div>
+  <div class="flex items-center gap-4">
+    <a href="{{ url_for('history') }}" class="px-4 py-2 bg-card text-text rounded-lg hover:bg-card/90 transition">History</a>
+    <a href="{{ url_for('logout') }}" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition">Logout</a>
+  </div>
+</header>
+
+<main class="flex-1 px-8 py-6">
+  <div class="max-w-7xl mx-auto flex flex-col gap-8">
+
+    <div class="flex flex-col gap-2">
+      <h2 class="text-3xl font-bold text-text">Welcome, {{ user }}</h2>
+      <p class="text-text/70 text-base">Paste your article or upload a document to summarize it quickly.</p>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-8">
+
+      <!-- Left column -->
+      <form id="summaryForm" action="{{ url_for('input_screen', action='upload') }}" method="POST" enctype="multipart/form-data" class="flex-1 flex flex-col gap-6">
+        <textarea id="articleText" name="article_text" placeholder="Paste your article or news report here..." class="bg-input text-text placeholder-placeholder rounded-lg p-4 w-full min-h-[180px] resize-none focus:outline-none focus:ring-2 focus:ring-primary border border-card">{{ article_text }}</textarea>
+
+        <div class="flex flex-wrap gap-4 items-center">
+          <!-- Hidden file input -->
+          <input type="file" name="upload_file" id="uploadFileInput" accept=".txt,.pdf,.docx" class="hidden">
+
+          <button type="submit" 
+                  class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition">
+            Summarize
+          </button>
+          
+          <!-- Upload button -->
+          <label for="uploadFileInput" 
+                class="flex items-center gap-2 px-4 py-2 bg-card text-text rounded-lg cursor-pointer hover:bg-card/90 transition">
+            <span class="material-symbols-outlined">upload_file</span>
+            Upload a document
+          </label>
+
+          <!-- ✅ Display selected file name -->
+          <p id="selectedFileName" class="text-sm text-gray-500 italic w-full mt-1 ml-2"></p>
+
+          <!-- Article URL input -->
+          <input type="url" id="articleUrl" name="article_url" placeholder="Paste article URL..." 
+                class="bg-input text-text placeholder-placeholder rounded-lg p-3 flex-1 min-w-[250px] border border-card focus:outline-none focus:ring-2 focus:ring-primary" />
+
+          <!-- Buttons -->
+          <button type="button" id="urlSummarizeBtn" 
+                  class="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">
+            Summarize URL
+          </button>
+
+          <button type="button" id="fetchNewsBtn" 
+                  class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+            Fetch Live News
+          </button>
+
+          <a href="{{ url_for('input_screen', action='clear') }}" 
+            class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition">
+            New Summary
+          </a>
+      </div>
+
+        {% if alert %}
+          <p class="text-red-500 mt-2">{{ alert }}</p>
+        {% endif %}
+
+        <!-- <div class="mt-4">
+          <div class="relative flex w-full flex-col items-start gap-3 p-4 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+            <div class="flex w-full items-center justify-between">
+              <p class="text-slate-900 dark:text-white text-base font-medium leading-normal">Summary Length</p>
+            </div>
+            <div id="progressContainer" class="relative flex h-1.5 w-full bg-slate-200 dark:bg-slate-600 rounded-full cursor-pointer">
+              <div id="lengthFill" class="absolute h-full bg-primary rounded-full" style="width: {{ summary_percent }}%;"></div>
+              <div id="lengthIndicator" class="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-primary rounded-full ring-4 ring-white dark:ring-slate-800 cursor-pointer" style="left: {{ summary_percent }}%;"></div>
+            </div>
+            <div class="flex w-full justify-between text-sm text-slate-500 dark:text-slate-400 mt-1 px-1 select-none">
+              <span data-value="Short" class="cursor-pointer">Short</span>
+              <span data-value="Medium" class="cursor-pointer">Medium</span>
+              <span data-value="Long" class="cursor-pointer">Long</span>
+            </div>
+            <input type="hidden" name="summary_length" id="summaryLengthInput" value="{{ summary_length }}">
+            <input type="hidden" name="summary_percent" id="summaryPercent" value="{{ summary_percent }}">
+          </div>
+        </div> -->
+      </form>
+
+      <!-- Right column -->
+      <div class="flex-1">
+        <div class="bg-card rounded-lg p-6 flex flex-col gap-4 h-full">
+          <div class="flex justify-between items-center">
+            <h3 class="text-xl font-bold text-text">Summary</h3>
+            <button type="button" onclick="copySummary()" class="flex items-center gap-2 text-placeholder hover:text-primary transition">
+              <span class="material-symbols-outlined">content_copy</span>
+              <span>Copy</span>
+            </button>
+          </div>
+          <div id="summaryBox" class="bg-background text-text rounded-md p-4 min-h-[180px] overflow-y-auto flex-1">
+            <p>{{ summary or "Your summary will appear here." }}</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer class="px-8 py-6 text-text/50 text-sm text-center border-t border-card">
+  © 2026 NewsMelt. All rights reserved.
+</footer>
+
+<script>
+// Helper to get element safely
+function $(id) { return document.getElementById(id); }
+
+// Copy summary
+function copySummary() {
+    const el = $('summaryBox');
+    if (!el) return alert('Nothing to copy.');
+    const summaryText = el.innerText || el.textContent || '';
+    if (!summaryText.trim()) return alert('Summary is empty.');
+    navigator.clipboard.writeText(summaryText)
+        .then(() => alert('Summary copied to clipboard!'))
+        .catch(()=> alert('Could not copy to clipboard.'));
+}
+
+// Elements (with safety checks)
+const fill = $('lengthFill');
+const indicator = $('lengthIndicator');
+const textarea = $('articleText');
+const summaryBox = $('summaryBox');
+const progressContainer = $('progressContainer');
+const summaryPercentInput = $('summaryPercent');
+const fetchNewsBtn = $('fetchNewsBtn');
+const urlSummarizeBtn = $('urlSummarizeBtn');
+const articleUrl = $('articleUrl');
+const summaryForm = $('summaryForm');
+
+// If any required elements missing, exit gracefully
+if (!summaryBox || !textarea || !progressContainer || !indicator || !fill) {
+    console.warn("One or more input screen elements are missing; summary preview scripts disabled.");
+} else {
+
+    function updateSummaryPreview(percent = null) {
+        const text = textarea.value.trim();
+        if (!text) {
+            summaryBox.innerText = "Your summary will appear here.";
+            return;
+        }
+
+        if (percent === null) {
+            const rect = progressContainer.getBoundingClientRect();
+            const indicatorRect = indicator.getBoundingClientRect();
+            percent = ((indicatorRect.left + indicatorRect.width/2 - rect.left) / rect.width) * 100;
+            percent = Math.max(0, Math.min(100, percent));
+        }
+
+        summaryPercentInput && (summaryPercentInput.value = Math.round(percent));
+
+        // Determine summary length based on percent
+        let length = "Medium";
+        if (percent <= 30) length = "Short";
+        else if (percent >= 70) length = "Long";
+
+        // Simple sentence split (same idea as backend but lightweight)
+        const sentences = text.split(/[.!?]+/).map(s=>s.trim()).filter(Boolean);
+        if (sentences.length === 0) {
+            summaryBox.innerText = "Your summary will appear here.";
+            return;
+        }
+
+        let targetSentences;
+        if (length === "Short") {
+            targetSentences = Math.max(1, Math.ceil(sentences.length / 4));
+        } else if (length === "Medium") {
+            targetSentences = Math.max(2, Math.ceil(sentences.length / 3));
+        } else {
+            targetSentences = Math.max(3, Math.ceil(sentences.length / 2));
+        }
+
+        // Score sentences (simple heuristic)
+        const scored = sentences.map((sentence, i) => {
+            let score = 0;
+            if (i === 0 || i === sentences.length - 1) score += 2;
+            if (sentence.split(' ').length > 10) score += 1;
+            if (/important|significant|major|key|critical|essential|main|primary/i.test(sentence)) score += 2;
+            if (/\d/.test(sentence)) score += 1;
+            return { score, i, sentence };
+        });
+
+        scored.sort((a, b) => b.score - a.score);
+        const selected = scored.slice(0, targetSentences).sort((a,b)=>a.i-b.i);
+        const summary = selected.map(s => s.sentence).join(". ");
+        summaryBox.innerText = summary ? (summary.trim().endsWith('.') ? summary : summary + '.') : "Your summary will appear here.";
+    }
+
+    // Drag indicator (mouse + touch)
+    let isDragging = false;
+    function setIndicatorFromPercent(percent) {
+        percent = Math.max(0, Math.min(100, percent));
+        fill.style.width = percent + '%';
+        indicator.style.left = percent + '%';
+        updateSummaryPreview(percent);
+    }
+
+    indicator.addEventListener('mousedown', ()=>{ isDragging = true; });
+    document.addEventListener('mousemove', e=>{
+        if(!isDragging) return;
+        const rect = progressContainer.getBoundingClientRect();
+        let percent = ((e.clientX - rect.left)/rect.width)*100;
+        setIndicatorFromPercent(percent);
+    });
+    document.addEventListener('mouseup', ()=>{ isDragging = false; });
+
+    // touch events
+    indicator.addEventListener('touchstart', ()=>{ isDragging = true; });
+    document.addEventListener('touchmove', e=>{
+        if(!isDragging) return;
+        const touch = e.touches[0];
+        if(!touch) return;
+        const rect = progressContainer.getBoundingClientRect();
+        let percent = ((touch.clientX - rect.left)/rect.width)*100;
+        setIndicatorFromPercent(percent);
+    }, { passive: true });
+    document.addEventListener('touchend', ()=>{ isDragging = false; });
+
+    // Segment clicks if present
+    document.querySelectorAll('[data-value]').forEach(seg=>{
+        seg.addEventListener('click', ()=>{
+            let percent = seg.dataset.value === 'Short' ? 20 : seg.dataset.value === 'Medium' ? 50 : 90;
+            setIndicatorFromPercent(percent);
+        });
+    });
+
+    // Textarea input
+    textarea.addEventListener('input', ()=> updateSummaryPreview());
+
+    // initialize preview if there's existing text
+    updateSummaryPreview();
+}
+
+// Fetch random live news
+if (fetchNewsBtn) {
+    fetchNewsBtn.addEventListener("click", async () => {
+        const btn = fetchNewsBtn;
+        const originalText = btn.textContent;
+        btn.textContent = "Fetching...";
+        btn.disabled = true;
+
+        try {
+            const response = await fetch("/fetch_news");
+            if (response.redirected) {
+                window.location.href = response.url;
+                return;
+            }
+            if (response.ok) {
+                window.location.href = "/summarization";
+            } else {
+                const errorText = await response.text();
+                alert(errorText || "Failed to fetch live news. Please try again later!");
+            }
+        } catch (error) {
+            console.error("Fetch error:", error);
+            alert("Network error. Please check your connection and try again!");
+        } finally {
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+    });
+}
+
+// URL summarize
+if (urlSummarizeBtn && articleUrl) {
+    urlSummarizeBtn.addEventListener("click", async () => {
+        const url = articleUrl.value.trim();
+        if (!url) {
+            alert("Please enter a valid article URL.");
+            return;
+        }
+
+        const btn = urlSummarizeBtn;
+        const originalText = btn.textContent;
+        btn.textContent = "Summarizing...";
+        btn.disabled = true;
+
+        try {
+            const response = await fetch("/summarize_url", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: `article_url=${encodeURIComponent(url)}`
+            });
+
+            const data = await response.json().catch(()=>({error: "Invalid response from server."}));
+            if (data.error) {
+                alert(data.error);
+            } else {
+                // put title + url into textarea for context and display returned summary
+                if ($('articleText')) $('articleText').value = (data.title || '') + "\n\n" + url;
+                if ($('summaryBox')) $('summaryBox').innerText = data.summary || '';
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Error fetching summary. Please try again!");
+        } finally {
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+    });
+}
+
+// Auto-submit when file selected
+const fileInput = document.getElementById('uploadFileInput');
+if (fileInput) {
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            document.getElementById('summaryForm').submit();
+        }
+    });
+}
+
+
+// Form submission flag and validation
+if (summaryForm) {
+    let formSubmitted = false;
+    summaryForm.addEventListener('submit', function(e){
+        const ta = $('articleText');
+        if (!ta || !ta.value.trim()) {
+            e.preventDefault();
+            alert("Please paste or type your article before summarizing!");
+            return;
+        }
+        formSubmitted = true;
+    });
+}
+
+// Prevent cache/back issues (best-effort)
+window.addEventListener("pageshow", function(event) {
+    if (event.persisted) {
+        const referrer = document.referrer || '';
+        if (!referrer.includes('summarization')) {
+            window.location.reload();
+        }
+    }
+});
+
+// Optional: don't logout on every unload unless you really want to:
+// navigator.sendBeacon('/logout') can log users out unexpectedly (e.g., accidental tab close).
+// If you still want it, uncomment below:
+// window.addEventListener("beforeunload", function() {
+//   navigator.sendBeacon("/logout");
+// });
+
+// Display selected file name
+document.addEventListener("DOMContentLoaded", () => {
+  const fileInput = document.getElementById("uploadFileInput");
+  const fileNameDisplay = document.getElementById("selectedFileName");
+
+  if (fileInput) {
+    fileInput.addEventListener("change", function() {
+      if (this.files.length > 0) {
+        const fileName = this.files[0].name;
+        fileNameDisplay.textContent = `📄 Selected: ${fileName}`;
+      } else {
+        fileNameDisplay.textContent = "";
+      }
+    });
+  }
+});
+</script>
+
+
+</body>
+</html>
