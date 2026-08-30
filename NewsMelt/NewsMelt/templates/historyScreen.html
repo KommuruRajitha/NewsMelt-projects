@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NewsMelt - History</title>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        primary: '#1d4ed8',
+        background: '#0f172a',
+        card: '#1e293b',
+        text: '#f1f5f9',
+        placeholder: '#94a3b8',
+      },
+      fontFamily: { display: ['Work Sans', 'sans-serif'] },
+    }
+  }
+}
+</script>
+</head>
+<body class="bg-background text-text font-display min-h-screen flex flex-col">
+
+<!-- HEADER -->
+<header class="flex items-center justify-between px-8 py-4 border-b border-card">
+  <div class="flex items-center gap-3 text-text">
+    <span class="material-symbols-outlined text-3xl text-primary">history</span>
+    <h1 class="text-2xl font-bold">History</h1>
+  </div>
+
+  <div class="flex gap-3 items-center">
+    <a href="{{ url_for('input_screen', action='url') }}" class="px-4 py-2 bg-card text-text rounded-lg hover:bg-card/90 transition">Back to input</a>
+    <a href="{{ url_for('logout') }}" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition">Logout</a>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="flex-1 px-8 py-6">
+  <div class="max-w-6xl mx-auto">
+    <h2 class="text-2xl font-semibold mb-6">Your Saved Summaries</h2>
+
+    {% if history_data and history_data|length > 0 %}
+      <div class="grid gap-6">
+        {% for item in history_data|reverse %}
+          <div class="bg-card p-6 rounded-lg border border-card hover:border-primary transition">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-sm text-placeholder">{{ item['Date'] }}</span>
+            </div>
+            <p class="text-base text-text/80 mb-2">
+  <strong>Original:</strong> {{ item['Original Text'][:180] }}{% if item['Original Text']|length > 180 %}...{% endif %}
+</p>
+<p class="text-base"><strong>Summary:</strong> {{ item['Summary'] }}</p>
+
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-placeholder text-lg text-center mt-10">No history available yet.</p>
+    {% endif %}
+  </div>
+</main>
+
+<footer class="px-8 py-6 text-text/50 text-sm text-center border-t border-card">
+  © 2026 NewsMelt. All rights reserved.
+</footer>
+<script>
+//Logout on tab/browser close
+  window.addEventListener("beforeunload", function() {
+    // send a request to logout endpoint when tab/browser is closed
+    navigator.sendBeacon("/logout");
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NewsMelt Login</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#0052cc",
+            accent: "#00a3ad",
+            "soft-bg": "#e9f2ff",
+            "soft-text": "#1e293b",
+          },
+          fontFamily: {
+            display: ["Work Sans", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Disable browser's built-in password toggle */
+    input[type="password"]::-ms-reveal,
+    input[type="password"]::-ms-clear,
+    input[type="password"]::-webkit-password-eye,
+    input[type="password"]::-webkit-password-reveal {
+      display: none;
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-soft-bg via-white to-blue-50 font-display text-soft-text min-h-screen flex flex-col">
+  <header class="flex items-center justify-between p-6">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-primary text-3xl">summarize</span>
+      <h1 class="text-2xl font-bold">NewsMelt</h1>
+    </div>
+  </header>
+
+  <main class="flex flex-1 items-center justify-center py-12">
+    <div class="w-full max-w-md space-y-8 px-4 sm:px-6 lg:px-8 bg-white/80 backdrop-blur-md shadow-lg rounded-xl p-8">
+      <div class="text-center">
+        <p class="text-3xl font-extrabold text-primary">Log in to your account</p>
+      </div>
+
+      {% if error %}
+      <p class="text-red-600 text-center font-medium">{{ error }}</p>
+      {% endif %}
+
+      <form method="POST" class="mt-8 space-y-6">
+        <label class="flex flex-col">
+          <p class="text-base font-medium pb-2">Username</p>
+          <input name="username" required class="form-input w-full rounded-lg border border-gray-300 p-4 h-14 shadow-sm focus:ring-2 focus:ring-primary focus:outline-none" placeholder="Enter your username">
+        </label>
+
+        <label class="flex flex-col relative">
+          <p class="text-base font-medium pb-2">Password</p>
+          <input id="passwordInput" name="password" type="password" required
+                class="form-input w-full rounded-lg border border-gray-300 p-4 h-14 shadow-sm focus:ring-2 focus:ring-primary focus:outline-none pr-12"
+                placeholder="Enter your password">
+          <span id="togglePassword"
+                class="material-symbols-outlined absolute right-3 top-1/2 transform cursor-pointer text-gray-500">
+            visibility_off
+          </span>
+        </label>
+
+        <button type="submit" class="w-full h-12 bg-primary text-white rounded-lg font-semibold hover:bg-blue-700 transition duration-300">
+          Login
+        </button>
+      </form>
+    </div>
+    <script>
+      const passwordInput = document.getElementById('passwordInput');
+      const togglePassword = document.getElementById('togglePassword');
+
+      togglePassword.addEventListener('click', () => {
+        if (passwordInput.type === 'password') {
+          passwordInput.type = 'text';
+          togglePassword.innerText = 'visibility'; // eye open
+        } else {
+          passwordInput.type = 'password';
+          togglePassword.innerText = 'visibility_off'; // eye closed
+        }
+      });
+
+      //Logout on tab/browser close
+      window.addEventListener("beforeunload", function() {
+          // send a request to logout endpoint when tab/browser is closed
+          navigator.sendBeacon("/logout");
+      });
+    </script>
+  </main>
+
+  <footer class="w-full py-6 px-6 mt-auto text-center text-sm text-gray-500">
+    <p>© 2026 NewsMelt. All rights reserved.</p>
+    <div class="mt-2 space-x-4">
+      <a class="hover:underline" href="#">Privacy Policy</a>
+      <a class="hover:underline" href="#">Terms of Service</a>
+    </div>
+  </footer>
+
+</body>
+</html>

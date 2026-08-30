@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NewsMelt - Summary</title>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        primary: '#1d4ed8',
+        background: '#0f172a',
+        card: '#1e293b',
+        input: '#1e293b',
+        text: '#f1f5f9',
+        placeholder: '#94a3b8',
+      },
+      fontFamily: { display: ['Work Sans', 'sans-serif'] },
+      borderRadius: { DEFAULT: '0.5rem', lg: '0.75rem', full: '9999px' },
+    }
+  }
+}
+</script>
+<style>
+body { font-family: 'Work Sans', sans-serif; }
+</style>
+</head>
+<body class="bg-background text-text font-display min-h-screen flex flex-col">
+
+<!-- HEADER -->
+<header class="flex items-center justify-between px-8 py-4 border-b border-card">
+  <div class="flex items-center gap-3 text-text">
+    <span class="material-symbols-outlined text-3xl text-primary">summarize</span>
+    <h1 class="text-2xl font-bold">NewsMelt</h1>
+  </div>
+
+  <div class="flex gap-3 items-center">
+    <!-- Back to Input -->
+    <a href="{{ url_for('input_screen', action='back') }}" 
+       class="px-4 py-2 bg-card text-text rounded-lg hover:bg-card/90 transition">
+      Back to Input
+    </a>
+
+    <!-- History -->
+    <a href="{{ url_for('history') }}" 
+       class="px-4 py-2 bg-card text-text rounded-lg hover:bg-card/90 transition">
+      History
+    </a>
+
+    <!-- Logout -->
+    <a href="{{ url_for('logout') }}" 
+       class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition">
+      Logout
+    </a>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="flex-1 px-8 py-6">
+  <div class="max-w-7xl mx-auto flex flex-col gap-8">
+
+    <!-- PROGRESS BAR -->
+    <div class="mb-6">
+      <div class="flex justify-between mb-1">
+        <span class="text-base font-medium text-primary">Summarization Progress</span>
+        <span id="progressPercent" class="text-sm font-medium text-primary">0%</span>
+      </div>
+      <div class="relative w-full h-1.5 bg-card rounded-full overflow-hidden">
+        <div id="progressFill" class="absolute h-full bg-primary rounded-full w-0 transition-all duration-300"></div>
+      </div>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-8">
+      <!-- ORIGINAL TEXT -->
+      <div class="flex-1 flex flex-col gap-4">
+        <h2 class="text-lg font-semibold text-text">Original Text</h2>
+        <div class="p-6 rounded-lg bg-card border border-card h-[60vh] overflow-y-auto">
+          <p>{{ original_text }}</p>
+        </div>
+      </div>
+
+      <!-- AI SUMMARY -->
+      <div class="flex-1 flex flex-col gap-4">
+        <h2 class="text-lg font-semibold text-text">AI Summary</h2>
+        <div id="summaryContainer" class="p-6 rounded-lg bg-card border border-primary/30 h-[60vh] overflow-y-auto flex flex-col opacity-0">
+          <div class="flex-1">
+            <p id="summaryText">{{ summary_text }}</p>
+          </div>
+
+          <!-- BUTTONS -->
+          <div class="mt-6 flex justify-end gap-2">
+
+            <!-- Copy -->
+            <button type="button" onclick="copySummary()" 
+                    class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition">
+              <span class="material-symbols-outlined text-base">content_copy</span>Copy
+            </button>
+
+            <!-- Share -->
+            <button type="button" onclick="shareSummary()" 
+                    class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition">
+              <span class="material-symbols-outlined text-base">share</span>Share
+            </button>
+
+            <!-- Save -->
+            <form action="{{ url_for('save_summary') }}" method="POST">
+              <input type="hidden" name="original_text" value="{{ original_text }}">
+              <input type="hidden" name="summary_text" value="{{ summary_text }}">
+              <button type="submit"
+                      class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition">
+                <span class="material-symbols-outlined text-base">save</span>Save
+              </button>
+            </form>
+
+            <!-- Print -->
+            <button type="button" onclick="printSummary()" 
+                    class="flex items-center gap-2 px-4 py-2 bg-card text-text rounded-lg hover:bg-card/90 transition">
+              <span class="material-symbols-outlined text-base">print</span>Print
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- JS -->
+<script>
+function copySummary() {
+  const text = document.getElementById('summaryText').innerText;
+  navigator.clipboard.writeText(text).then(() => alert('✅ Summary copied to clipboard!'));
+}
+
+function shareSummary() {
+  const text = document.getElementById('summaryText').innerText;
+  if (navigator.share) {
+    navigator.share({ text }).catch(err => console.log(err));
+  } else {
+    navigator.clipboard.writeText(text).then(() => alert('📋 Summary copied! You can now paste it anywhere.'));
+  }
+}
+
+function printSummary() {
+  const text = document.getElementById('summaryText').innerText;
+  const win = window.open('', '', 'width=900,height=700');
+  win.document.write(`
+    <html>
+      <head>
+        <title>Print Summary</title>
+        <style>
+          body {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 22px;
+            line-height: 1.6;
+            padding: 40px;
+          }
+        </style>
+      </head>
+      <body>${text}</body>
+    </html>
+  `);
+  win.document.close();
+  win.focus();
+  win.print();
+  win.close();
+}
+
+// Animate Progress Bar
+const progressFill = document.getElementById('progressFill');
+const progressPercent = document.getElementById('progressPercent');
+const summaryContainer = document.getElementById('summaryContainer');
+let progress = 0;
+const interval = setInterval(() => {
+  if (progress >= 100) {
+    clearInterval(interval);
+    summaryContainer.classList.remove('opacity-0');
+    summaryContainer.classList.add('opacity-100', 'transition', 'duration-500');
+  } else {
+    progress += 2;
+    progressFill.style.width = progress + '%';
+    progressPercent.textContent = progress + '%';
+  }
+}, 50);
+
+//Logout on tab/browser close
+  window.addEventListener("beforeunload", function() {
+    // send a request to logout endpoint when tab/browser is closed
+    navigator.sendBeacon("/logout");
+  });
+</script>
+
+</body>
+</html>
